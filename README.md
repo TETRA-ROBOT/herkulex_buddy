@@ -6,7 +6,7 @@ HerkuleX 스마트 서보를 **어린이와 처음 배우는 사람도 쉽고 �
 - 🗣️ **말로 명령하기** — `move 1 45`, `색 1 빨강`, `춤` 처럼 짧은 문장으로
 - 😊 **기분과 쉬운 에러 설명** — `🥵 너무 뜨거워요! 잠깐 쉬게 해 주세요.`
 - 🐍 **ROS 없이도** — `from herkulex_buddy import Buddy` 로 파이썬만으로 시작
-- 💃 **동작 파일** — [HerkuleX 놀이터 앱](../herkulex-playground)에서 만든 춤을 그대로 재생
+- 💃 **동작 파일** — [HerkuleX 놀이터 앱](https://github.com/TETRA-ROBOT/herkulex-playground)에서 만든 춤을 그대로 재생
 - 🩺 **서보 의사 선생님** — 서보가 대답을 안 할 때 포트·속도·번호를 자동으로 찾아줘요
 
 ```
