@@ -1,0 +1,22 @@
+# buddy_node 설정 파일
+# 사용법: ros2 launch herkulex_buddy buddy.launch.py config:=<이 파일 경로>
+buddy_node:
+  ros__parameters:
+    # 'sim' 이면 가상 서보, 진짜 서보는 '/dev/ttyUSB0' (윈도우 WSL 은 COM 포트 대신 /dev/ttyS*)
+    port: "sim"
+    # 서보 통신 속도 (HerkuleX 기본값은 115200)
+    baud: 115200
+    # 'auto' 면 0~253번을 모두 불러봐요(몇 초 걸려요). 아는 번호만 쓰면 빨라요: "1,2"
+    ids: "auto"
+    # 'auto' 면 서보에게 모델을 물어봐요. 직접 정하려면 "0101", "0602" 처럼
+    model: "auto"
+    # 서보 별명 (안 쓰면 재밌는 이름을 붙여줘요)
+    names: "1:뽀삐, 2:토토"
+    # 대답 언어: ko 또는 en
+    lang: "ko"
+    # 상태를 1초에 몇 번 알려줄까요?
+    rate: 10.0
+    # 내가 만든 동작(.json) 파일을 넣어 두는 폴더
+    motion_dir: "~/buddy_motions"
+    # 가상 서보 구성 ("번호:모델")
+    sim_servos: "1:0101, 2:0101, 3:0602"

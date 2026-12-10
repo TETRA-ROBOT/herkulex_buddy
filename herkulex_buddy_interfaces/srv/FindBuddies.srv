@@ -1,0 +1,7 @@
+# 연결된 서보 친구들 찾기
+uint8 first_id    # 찾기 시작할 번호 (보통 0)
+uint8 last_id     # 찾기 끝낼 번호 (0이면 253)
+---
+uint8[] ids
+string[] models
+string message

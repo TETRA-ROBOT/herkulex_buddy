@@ -1,0 +1,6 @@
+# 힘주기(토크 ON) / 쉬기(토크 OFF, 손으로 돌릴 수 있어요)
+uint8 id          # 서보 번호 (0이면 모두)
+bool strong
+---
+bool ok
+string message

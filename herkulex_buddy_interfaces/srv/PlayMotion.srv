@@ -1,0 +1,7 @@
+# 동작 재생: 기본 동작 이름(wave, nod, dance, wiggle) 또는 동작 파일(.json) 경로
+string name
+bool loop         # 계속 반복할까요? (멈추려면 /buddy/stop)
+float32 speed     # 빠르기 (1.0 = 보통, 0이면 1.0)
+---
+bool ok
+string message

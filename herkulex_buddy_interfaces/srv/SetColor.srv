@@ -1,0 +1,6 @@
+# 서보 LED 색 바꾸기
+uint8 id          # 서보 번호 (0이면 모두)
+string color      # red, green, blue, yellow, cyan, pink, white, off (빨강, 초록 ... 도 돼요)
+---
+bool ok
+string message
