@@ -17,7 +17,8 @@ from .friendly import problem_texts
 
 # 공장에서 나올 때 ID 는 보통 219번(0xDB)이에요. 253번도 자주 쓰여요.
 QUICK_IDS = list(range(0, 21)) + [219, 253]
-BAUDS = [115200, 57600, 666666, 500000, 400000, 250000, 200000]
+# 1000000 은 0x02 계열(DRS-0102/0402/0602)만 써요. 이 속도의 서보도 찾을 수 있게 넣어 둬요.
+BAUDS = [115200, 57600, 1000000, 666666, 500000, 400000, 250000, 200000]
 
 
 def scan(port: str, baud: int, ids: List[int]) -> List[Tuple[int, str, List[str]]]:

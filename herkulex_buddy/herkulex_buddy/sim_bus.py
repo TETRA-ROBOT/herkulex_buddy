@@ -16,6 +16,19 @@ EEP_SIZE = 54
 RAM_SIZE = 74
 MAX_TEMP_RAW = 0xDF
 
+# 위의 기본값과 다른 모델별 공장값 (주소, 바이트들).
+# DRS-0602: 설명서 "[Kor]Herkulex0602 manual_140804.pdf" 19~21쪽 (진짜 서보 펌웨어 0.82 와 비교함).
+# 다른 모델은 설명서를 확인할 때까지 위 기본값을 그대로 써요.
+FACTORY_EEP = {
+    'DRS-0602': (
+        (8, [0x5F]),                                         # 에러 LED 정책
+        (9, [0x15]),                                         # 토크 정책: 전압, 온도, 과부하
+        (11, [80]), (12, [95]), (13, [170]),                 # 최고 온도, 최저/최고 전압
+        (26, p.word(10627) + p.word(22129)),                 # 최소/최대 위치 (약 ±160도)
+        (30, p.word(70) + p.word(0) + p.word(0)),            # 위치 Kp, Kd, Ki
+    ),
+}
+
 
 class SimServo:
     def __init__(self, servo_id: int, model: str, clock: Callable[[], float]):
@@ -32,6 +45,8 @@ class SimServo:
         self.eep[30:36] = bytes(p.word(440) + p.word(8000) + p.word(0))
         if self.spec.has_velocity_gain:
             self.eep[40:44] = bytes(p.word(100) + p.word(12000))
+        for addr, data in FACTORY_EEP.get(self.spec.name, ()):
+            self.eep[addr:addr + len(data)] = bytes(data)
         self.ram = bytearray(RAM_SIZE)
         self.position = float(self.spec.center)
         self.heat = 110.0
