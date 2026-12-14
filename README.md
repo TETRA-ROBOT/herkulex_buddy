@@ -177,3 +177,11 @@ ros2 run herkulex_buddy buddy_doctor --port /dev/ttyUSB0 --all-ids
 | `motions.py` | 기본 동작 생성(앱과 같은 규칙), 파일 읽기/검증/재생 |
 | `buddy_node.py` | ROS2 노드 |
 | `doctor.py` | 진단 CLI |
+
+## 함께 쓰면 좋은 것
+- [HerkuleX 놀이터](https://github.com/TETRA-ROBOT/herkulex-playground) — 서보를 돌리고 춤을 가르치는 데스크톱 앱 (Windows · Ubuntu, [내려받기](https://github.com/TETRA-ROBOT/herkulex-playground/releases/latest)). 거기서 만든 동작 파일을 여기서 재생해요.
+- [HYULIM A-TECH 자료실](http://www.hovis.co.kr) — HerkuleX 매뉴얼, 3D 데이터, HerkuleX Manager.
+
+## 라이선스
+[Apache License 2.0](LICENSE). 누구나 자유롭게 쓰고, 고치고, 다시 배포할 수 있어요 (상업적 이용 포함).
+배포할 때는 라이선스 사본과 저작권 표시를 함께 넣어 주세요.
