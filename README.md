@@ -68,6 +68,25 @@ buddy.fix()                     # 에러 지우고 다시 힘주기
 buddy.change_id(219, 1)         # 이름표(ID) 바꾸기
 ```
 
+### 🧩 서보 개수별 예제 (1축 → 12축)
+
+서보가 늘어나는 순서로 더 큰 로봇을 만들어 봐요. 모두 가상 서보가 기본이고, `--port` 로 진짜 서보를 써요.
+자세한 표와 옵션은 [examples/README.md](herkulex_buddy/examples/README.md) 에 있어요.
+
+| 파일 | 서보 | 하는 일 |
+|---|---|---|
+| `dof01_wave.py` | 1 | 손 흔들기 + LED, 위치·전압·온도 읽기 |
+| `dof02_pantilt.py` · `dof02_wheels.py` | 2 | 팬-틸트 스캔과 바라보기 · 바퀴 모드 자동차 |
+| `dof03_gripper_arm.py` | 3 | 2관절 팔 + 집게로 집어서 옮기기 |
+| `dof06_arm.py` | 4~6 | 자세 표를 따라 동시에 움직이는 로봇 팔 |
+| `dof07_master_slave.py` | 7+7 | 손으로 움직인 팔을 다른 팔이 따라 하기 |
+| `dof08_quadruped.py` · `dof12_hexapod.py` | 8 · 12 | 네 발 트롯 · 여섯 발 삼각 걸음 |
+
+```bash
+python3 src/herkulex_buddy/herkulex_buddy/examples/dof02_pantilt.py                              # 가상 서보
+python3 src/herkulex_buddy/herkulex_buddy/examples/dof02_pantilt.py --port /dev/ttyUSB0 --ids 1,2 # 진짜 서보
+```
+
 ---
 
 ## 🤖 미션 5~8: ROS2 로 놀기

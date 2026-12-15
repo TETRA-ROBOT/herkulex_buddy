@@ -14,7 +14,7 @@ setup(
         ('share/' + package_name + '/launch', glob('launch/*.py')),
         ('share/' + package_name + '/config', glob('config/*.yaml')),
         ('share/' + package_name + '/motions', glob('motions/*.json')),
-        ('share/' + package_name + '/examples', glob('examples/*.py')),
+        ('share/' + package_name + '/examples', glob('examples/*.py') + glob('examples/*.md')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
