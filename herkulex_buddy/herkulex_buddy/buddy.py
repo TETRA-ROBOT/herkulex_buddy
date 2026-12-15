@@ -17,8 +17,8 @@ from typing import Callable, Dict, Iterable, List, Optional
 from . import protocol as p
 from .bus import SerialBus
 from .friendly import COLOR_BITS, color_from_bits, color_name, mood, problem_codes, problem_texts
-from .models import VOLT_PER_COUNT, angle_to_position, get_spec, model_from_eep, \
-    normalize_model_name, position_to_angle
+from .models import angle_to_position, get_spec, model_from_eep, \
+    normalize_model_name, position_to_angle, volt_per_count
 from .sim_bus import SimBus
 
 
@@ -191,7 +191,7 @@ class Buddy:
         result.strong = raw[0] == p.TORQUE_ON
         self._strong[servo_id] = result.strong
         result.color = color_from_bits(raw[1])
-        result.voltage = round(raw[2] * VOLT_PER_COUNT, 1)
+        result.voltage = round(raw[2] * volt_per_count(model), 1)
         result.heat_percent = min(100, round(raw[3] * 100 / self._max_heat.get(servo_id, 0xDF)))
         result.position = ((raw[7] & spec.msb_mask) << 8) | raw[6]
         result.angle = position_to_angle(spec, result.position)

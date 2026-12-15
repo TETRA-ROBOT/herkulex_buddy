@@ -31,8 +31,16 @@ DEFAULT_MODEL = 'DRS-0101'
 # 아이들이 돌려도 기구가 부딪히지 않게 조금 여유를 둔 각도 범위
 SAFE_ANGLE = 150.0
 
-# 전압 레지스터 1칸 = 약 0.074V (DRS-0101/0201 설명서 기준, 다른 모델은 대략값)
+# 전압 레지스터 1칸: DRS-01xx/02xx 는 ADC 값 × 0.074V (0101 설명서 25·29쪽),
+# DRS-04xx/06xx 는 0.1V 단위 (0401~0602 설명서 22쪽 "1 = 0.1V")
 VOLT_PER_COUNT = 0.074
+VOLT_PER_COUNT_TENTH = 0.1
+
+
+def volt_per_count(name: str) -> float:
+    """모델에 맞는 전압 레지스터 1칸의 크기(V)를 돌려줘요."""
+    model = normalize_model_name(name) or DEFAULT_MODEL
+    return VOLT_PER_COUNT_TENTH if model.startswith(('DRS-04', 'DRS-06')) else VOLT_PER_COUNT
 
 
 def normalize_model_name(text: str) -> Optional[str]:

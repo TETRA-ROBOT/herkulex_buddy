@@ -112,7 +112,7 @@ class SimServo:
         moving = self.moving()
         self.heat += (0.4 if moving else -0.2) + random.uniform(-0.3, 0.3)
         self.heat = max(100.0, min(200.0, self.heat))
-        self.ram[p.RAM_VOLTAGE] = 100 + random.randint(-1, 1)   # 약 7.4V
+        self.ram[p.RAM_VOLTAGE] = 100 + random.randint(-1, 1)   # 01xx/02xx 약 7.4V, 04xx/06xx 약 10V
         self.ram[p.RAM_TEMPERATURE] = int(self.heat)
         self.ram[p.RAM_CAL_POSITION:p.RAM_CAL_POSITION + 2] = bytes(p.word(position))
         self.ram[60:62] = bytes(p.word(position))

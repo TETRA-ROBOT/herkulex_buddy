@@ -60,3 +60,13 @@ def test_models():
     assert angle_to_position(spec, 0) == 512
     assert angle_to_position(spec, 999) == angle_to_position(spec, 150)
     assert position_to_angle(spec, angle_to_position(spec, 45)) == pytest.approx(45, abs=0.4)
+
+
+def test_voltage_scale_per_model():
+    """01xx/02xx 는 ADC × 0.074V, 04xx/06xx 는 0.1V 단위 (각 설명서)."""
+    from herkulex_buddy.models import volt_per_count
+    assert volt_per_count('DRS-0101') == 0.074
+    assert volt_per_count('DRS-0201') == 0.074
+    assert volt_per_count('DRS-0402') == 0.1
+    assert volt_per_count('0602') == 0.1
+    assert round(117 * volt_per_count('DRS-0602'), 1) == 11.7
