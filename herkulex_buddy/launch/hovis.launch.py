@@ -13,7 +13,7 @@ HOVIS Studio → 🛰️ 관제 탭 → 로봇 추가 → 주소에 이 컴퓨�
 
 import os
 
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import PackageNotFoundError, get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, OpaqueFunction
 from launch.conditions import IfCondition
@@ -45,6 +45,21 @@ def _nodes(context):
     return [hovis, laser, base]
 
 
+def _rosbridge(context):
+    # rosbridge_server is looked up only when it is wanted, so rosbridge:=false runs without it
+    if LaunchConfiguration('rosbridge').perform(context).lower() not in ('true', '1', 'yes'):
+        return []
+    try:
+        share = get_package_share_directory('rosbridge_server')
+    except PackageNotFoundError:
+        print('[hovis.launch] rosbridge_server 가 없어요: sudo apt install ros-jazzy-rosbridge-server '
+              '(HOVIS Studio 연결 없이 쓰려면 rosbridge:=false)')
+        raise
+    return [IncludeLaunchDescription(
+        AnyLaunchDescriptionSource(os.path.join(share, 'launch', 'rosbridge_websocket_launch.xml')),
+        launch_arguments={'port': LaunchConfiguration('rosbridge_port').perform(context)}.items())]
+
+
 def generate_launch_description() -> LaunchDescription:
     args = [
         DeclareLaunchArgument('robot', default_value='lite', description='lite 또는 fighter'),
@@ -60,11 +75,7 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument('laser_x', default_value='0.0', description='라이다 앞뒤 위치 (m)'),
         DeclareLaunchArgument('laser_z', default_value='0.35', description='라이다 높이 (m)'),
     ]
-    rosbridge = IncludeLaunchDescription(
-        AnyLaunchDescriptionSource(os.path.join(
-            get_package_share_directory('rosbridge_server'), 'launch', 'rosbridge_websocket_launch.xml')),
-        launch_arguments={'port': LaunchConfiguration('rosbridge_port')}.items(),
-        condition=IfCondition(LaunchConfiguration('rosbridge')))
+    rosbridge = OpaqueFunction(function=_rosbridge)
     start_mapping = ExecuteProcess(
         cmd=['bash', '-c', 'sleep 3 && ros2 service call /hovis/mapping std_srvs/srv/SetBool "{data: true}"'],
         condition=IfCondition(LaunchConfiguration('mapping')))
