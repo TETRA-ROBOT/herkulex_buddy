@@ -22,19 +22,19 @@ class Smoke(Node):
     def on_status(self, msg):
         self.status = msg
 
-    def call(self, srv, name, **fields):
-        client = self.create_client(srv, name)
+    def call(self, srv, service, **fields):
+        client = self.create_client(srv, service)
         if not client.wait_for_service(timeout_sec=40.0):
-            fail(f'{name} never came up')
+            fail(f'{service} never came up')
         req = srv.Request()
         for k, v in fields.items():
             setattr(req, k, v)
         future = client.call_async(req)
         rclpy.spin_until_future_complete(self, future, timeout_sec=30.0)
         if not future.done():
-            fail(f'{name} did not answer')
+            fail(f'{service} did not answer')
         res = future.result()
-        print(f'{name}: ok={res.ok} {res.message}', flush=True)
+        print(f'{service}: ok={res.ok} {res.message}', flush=True)
         return res
 
     def wait_status(self, test, seconds=30.0):
