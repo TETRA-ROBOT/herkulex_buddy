@@ -1,0 +1,6 @@
+# 걸음 보정: 걷기 모션 walk 를 count 번 실행하고, 한 번에 걸린 시간을 재요.
+string walk
+uint16 count
+---
+bool ok
+string message

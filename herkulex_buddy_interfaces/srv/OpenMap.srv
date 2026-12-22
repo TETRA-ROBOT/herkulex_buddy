@@ -1,0 +1,5 @@
+# 저장한 지도로 길찾기(nav2 + AMCL) 켜기. name 이 비어 있으면 길찾기를 꺼요.
+string name
+---
+bool ok
+string message

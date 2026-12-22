@@ -31,6 +31,9 @@ FACTORY_EEP = {
 
 
 class SimServo:
+    # 보정된 위치 = 진짜 위치 - CAL_SIGN x 보정 값 (calibration.py 는 방향을 몰라도 맞춰요)
+    CAL_SIGN = 1
+
     def __init__(self, servo_id: int, model: str, clock: Callable[[], float]):
         self.spec: ModelSpec = get_spec(model)
         self.clock = clock
@@ -64,6 +67,13 @@ class SimServo:
         self.start = self.goal = self.position
         self.t0 = self.t1 = self.clock()
         self.spin_speed = 0
+
+    def cal_difference(self) -> int:
+        """보정 값 (RAM 47, 0x02 계열은 RAM 46~47)."""
+        if self.spec.has_velocity_gain:
+            return p.to_signed16(self.ram[46], self.ram[47])
+        v = self.ram[47]
+        return v - 256 if v & 0x80 else v
 
     # ─── 움직임 계산 ──────────────────────────────────────────
     def current_position(self) -> float:
@@ -99,7 +109,8 @@ class SimServo:
         if value > self.spec.max_position:
             self.ram[p.RAM_STATUS_ERROR] |= 0x02
             value = self.spec.max_position
-        self.goal = float(value)
+        # 목표는 보정된 위치로 와요
+        self.goal = float(value + self.CAL_SIGN * self.cal_difference())
         self.t1 = self.t0 + max(playtime * 0.0112, 0.001)
 
     def hand_turn(self, position: float) -> None:
@@ -108,14 +119,15 @@ class SimServo:
             self.position = max(0.0, min(float(self.spec.max_position), position))
 
     def _refresh_ram(self) -> None:
-        position = int(round(self.current_position()))
+        absolute = int(round(self.current_position()))
+        position = max(0, min(self.spec.max_position, absolute - self.CAL_SIGN * self.cal_difference()))
         moving = self.moving()
         self.heat += (0.4 if moving else -0.2) + random.uniform(-0.3, 0.3)
         self.heat = max(100.0, min(200.0, self.heat))
         self.ram[p.RAM_VOLTAGE] = 100 + random.randint(-1, 1)   # 01xx/02xx 약 7.4V, 04xx/06xx 약 10V
         self.ram[p.RAM_TEMPERATURE] = int(self.heat)
         self.ram[p.RAM_CAL_POSITION:p.RAM_CAL_POSITION + 2] = bytes(p.word(position))
-        self.ram[60:62] = bytes(p.word(position))
+        self.ram[60:62] = bytes(p.word(absolute))
         effort = int(abs(self.spin_speed) or (300 if moving else 0))
         self.ram[p.RAM_PWM:p.RAM_PWM + 2] = bytes(p.word(effort))
         detail = 0x01 if moving else 0x02

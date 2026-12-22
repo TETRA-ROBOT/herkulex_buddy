@@ -1,0 +1,55 @@
+# HOVIS Lite 관제 설정 (hovis_node)
+# 사용법: ros2 launch herkulex_buddy hovis.launch.py robot:=lite port:=/dev/ttyUSB0
+hovis_node:
+  ros__parameters:
+    robot: "lite"
+    # 'sim' 이면 가상 로봇 + 가상 방 + 가상 라이다. 진짜는 DRC-005T 가 꽂힌 '/dev/ttyUSB0'
+    port: "sim"
+    # DRC-005T 통신 속도 (기본 115200)
+    baud: 115200
+    # 관제 화면에 보일 이름 (여러 대면 "Lite 1호" 처럼)
+    name: ""
+    # 서보 번호. HOVIS Studio 의 로봇 파일과 같아요
+    ids: "0-19"
+    model: "DRS-0101"
+
+    # ── 걷기 모션 ────────────────────────────────────────────────
+    # 로봇(DRC-005T)에 넣어 둔 걷기 모션 번호와, 한 번 실행했을 때 가는 거리를 적어요.
+    #   motion  : 모션 번호 (HOVIS Studio "로봇에 넣기" 탭의 번호, -1 이면 안 써요)
+    #   dx, dy  : 앞(+)/뒤(-), 왼쪽(+)/오른쪽(-) 으로 가는 거리 (m)
+    #   turn    : 왼쪽(+)/오른쪽(-) 으로 도는 각도 (도)
+    #   seconds : 모션 한 번에 걸리는 시간 (초)
+    # 아래 번호와 거리는 예시예요! HOVIS Studio → 관제 → 📏 걸음 보정으로 재서 저장하면
+    # calibration_file 에 저장되고, 그 값이 여기보다 먼저 쓰여요.
+    walk_forward: "motion=1, dx=0.06, seconds=1.2"
+    walk_backward: "motion=2, dx=-0.048, seconds=1.2"
+    walk_turn_left: "motion=3, turn=15, seconds=1.2"
+    walk_turn_right: "motion=4, turn=-15, seconds=1.2"
+    walk_side_left: "motion=5, dy=0.036, seconds=1.2"
+    walk_side_right: "motion=6, dy=-0.036, seconds=1.2"
+
+    # HOVIS Studio 에서 보정한 걷기 설정을 저장하는 곳 (비우면 ~/.hovis/lite_walks.json)
+    calibration_file: ""
+    # 진짜 로봇: 모션이 끝났는지 제어기에게 물어보고 다음 걸음을 해요 (넘어지지 않게)
+    wait_motion_end: true
+
+    # ── 길찾기 (nav2) ───────────────────────────────────────────
+    # 지도를 그리는 동안에도 목표점으로 갈 수 있게 nav2 를 함께 켤까요?
+    nav_while_mapping: true
+    # nav2 설정 (비우면 config/hovis_nav2.yaml). nav2 기본 설정 위에 덮어써요.
+    nav_params: ""
+
+    # 배터리 % 계산 (7.4V 2셀 리튬폴리머: 6.8V = 0%, 8.4V = 100%)
+    battery_empty: 6.8
+    battery_full: 8.4
+    # 걷기 명령(/cmd_vel)이 이 시간(초) 동안 안 오면 다음 걸음을 멈춰요
+    cmd_timeout: 0.6
+    # 서보 상태를 1초에 몇 번 읽을까요? (서보가 많아서 1번이면 충분해요)
+    servo_rate: 1.0
+    # 저장한 지도를 두는 폴더
+    map_dir: "~/hovis_maps"
+    # 좌표 이름 (slam_toolbox 설정 config/hovis_slam.yaml 과 같아야 해요)
+    odom_frame: "odom"
+    base_frame: "base_footprint"
+    map_frame: "map"
+    laser_frame: "laser"

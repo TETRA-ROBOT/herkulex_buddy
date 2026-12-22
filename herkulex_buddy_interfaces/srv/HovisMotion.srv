@@ -1,0 +1,6 @@
+# 로봇(DRC-005T)에 저장된 모션 실행. number 가 -1 이면 멈춰요.
+int16 number
+bool ready_only   # 첫 자세로만 천천히 가기 (넘어짐 방지)
+---
+bool ok
+string message

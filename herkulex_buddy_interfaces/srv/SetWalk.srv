@@ -1,0 +1,5 @@
+# 걷기 모션 설정을 바꾸고 calibration_file 에 저장해요 (다음에 켜도 그대로예요).
+WalkSetting setting
+---
+bool ok
+string message

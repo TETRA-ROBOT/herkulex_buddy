@@ -29,6 +29,7 @@ setup(
             'simon_says = herkulex_buddy.ros_examples.simon_says:main',
             'follow_me = herkulex_buddy.ros_examples.follow_me:main',
             'buddy_doctor = herkulex_buddy.doctor:main',
+            'hovis_node = herkulex_buddy.hovis_node:main',
         ],
     },
 )

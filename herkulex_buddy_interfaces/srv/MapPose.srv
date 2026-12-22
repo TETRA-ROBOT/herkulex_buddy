@@ -1,0 +1,7 @@
+# 지도(map) 위의 자리. /hovis/goto 는 목표점, /hovis/set_pose 는 "로봇이 지금 여기 있어요" (AMCL 처음 자리)
+float64 x
+float64 y
+float64 yaw      # 라디안
+---
+bool ok
+string message

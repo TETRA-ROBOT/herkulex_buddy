@@ -1,0 +1,7 @@
+# 지금까지 그린 지도를 로봇 컴퓨터의 map_dir 에 .pgm + .yaml 로 저장해요.
+string name
+---
+bool ok
+string message
+string path
+string[] maps
