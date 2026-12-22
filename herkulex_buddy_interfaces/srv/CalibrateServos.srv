@@ -1,14 +1,14 @@
 # 서보 영점 보정. apply 가 false 면 읽기만 해요.
 # apply: 지금 자세가 targets 위치가 되게 보정 값을 바꾸고 EEP 에 저장해요 (힘을 빼고 해요).
 # clear: 보정 값을 0 으로 되돌려요.
-uint8[] ids
+int32[] ids
 int32[] targets
 bool apply
 bool clear
 ---
 bool ok
 string message
-uint8[] ids
+int32[] ids
 string[] models
 int32[] positions     # 지금(보정된) 위치, 대답이 없으면 -1
 int32[] differences   # 보정 값
