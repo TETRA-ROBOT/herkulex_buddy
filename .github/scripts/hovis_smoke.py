@@ -25,16 +25,16 @@ class Smoke(Node):
     def call(self, srv, name, **fields):
         client = self.create_client(srv, name)
         if not client.wait_for_service(timeout_sec=40.0):
-            sys.exit(f'!! {name} never came up')
+            fail(f'{name} never came up')
         req = srv.Request()
         for k, v in fields.items():
             setattr(req, k, v)
         future = client.call_async(req)
         rclpy.spin_until_future_complete(self, future, timeout_sec=30.0)
         if not future.done():
-            sys.exit(f'!! {name} did not answer')
+            fail(f'{name} did not answer')
         res = future.result()
-        print(f'{name}: ok={res.ok} {res.message}')
+        print(f'{name}: ok={res.ok} {res.message}', flush=True)
         return res
 
     def wait_status(self, test, seconds=30.0):
@@ -43,12 +43,17 @@ class Smoke(Node):
             rclpy.spin_once(self, timeout_sec=0.2)
             if self.status is not None and test(self.status):
                 return self.status
-        sys.exit('!! status never got there')
+        fail('status never got there')
+
+
+def fail(what):
+    print(f'::error title=hovis smoke::{what}', flush=True)
+    sys.exit(f'!! {what}')
 
 
 def check(cond, what):
     if not cond:
-        sys.exit(f'!! {what}')
+        fail(what)
     print(f'   ✓ {what}')
 
 
