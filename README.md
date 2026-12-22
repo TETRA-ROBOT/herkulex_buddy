@@ -8,6 +8,9 @@ HerkuleX 스마트 서보를 **어린이와 처음 배우는 사람도 쉽고 �
 - 🐍 **ROS 없이도** — `from herkulex_buddy import Buddy` 로 파이썬만으로 시작
 - 💃 **동작 파일** — [HerkuleX 놀이터 앱](https://github.com/TETRA-ROBOT/herkulex-playground)에서 만든 춤을 그대로 재생
 - 🩺 **서보 의사 선생님** — 서보가 대답을 안 할 때 포트·속도·번호를 자동으로 찾아줘요
+- 🛰️ **HOVIS 관제** — HOVIS Lite·Fighter 를 걷게 하고, 라이다로 지도를 그리고, 지도에서 찍은 곳으로 걸어가요 ([HOVIS Studio](https://github.com/TETRA-ROBOT/hovis-studio) 와 함께, 아래 미션 9)
+
+![HOVIS Studio 관제 탭에서 본 herkulex_buddy: 가상 HOVIS 가 그린 지도 위로 목표점까지 걸어가요](docs/images/studio-fleet-goal.png)
 
 ```
 herkulex_buddy/                  ← 이 폴더를 워크스페이스 src/ 에 넣어요
@@ -17,9 +20,11 @@ herkulex_buddy/                  ← 이 폴더를 워크스페이스 src/ 에 �
 
 ## 준비하기
 
+[릴리즈](https://github.com/TETRA-ROBOT/herkulex_buddy/releases/latest)에서 버전을 골라 받아요 (아래 `v0.2.0` 을 원하는 버전으로).
+
 ```bash
 mkdir -p ~/buddy_ws/src && cd ~/buddy_ws/src
-cp -r ~/Downloads/herkulex_buddy .
+git clone --branch v0.2.0 https://github.com/TETRA-ROBOT/herkulex_buddy.git
 cd ~/buddy_ws
 rosdep install --from-paths src -y --ignore-src     # python3-serial 등
 colcon build
@@ -139,6 +144,21 @@ ros2 run herkulex_buddy follow_me --ros-args -p leader:=1 -p follower:=2 -p mirr
 HOVIS Lite·Fighter(DRC-005T)를 ROS 2 로 걷게 하고, 라이다로 방 지도를 그려요.
 [HOVIS Studio](https://github.com/TETRA-ROBOT/hovis-studio) 의 **🛰️ 관제** 탭에서 여러 대를 함께 보고 조종해요.
 
+```mermaid
+flowchart LR
+  studio["💻 HOVIS Studio<br/>🛰️ 관제 탭"] -- "Wi-Fi · rosbridge 9090" --> node
+  subgraph pc["🤖 로봇 컴퓨터 (Ubuntu 24.04 + ROS 2 Jazzy)"]
+    node["hovis_node"]
+    lidar["라이다 드라이버<br/>/scan"] --> slam["slam_toolbox<br/>지도 그리기"]
+    slam --> nav["nav2<br/>길찾기"]
+    nav -- "/cmd_vel" --> node
+    node -- "/odom · TF" --> slam
+  end
+  node -- "USB" --> drc["DRC-005T 제어기"] --> servo["HerkuleX 서보<br/>(걷기 모션 실행)"]
+```
+
+![HOVIS Studio 에서 본 지도 그리기: 가상 HOVIS 가 가상 방을 걸으며 라이다로 지도를 그려요](docs/images/studio-fleet-map.png)
+
 ```bash
 sudo apt install ros-jazzy-rosbridge-server ros-jazzy-slam-toolbox ros-jazzy-navigation2 ros-jazzy-nav2-bringup
 ros2 launch herkulex_buddy hovis.launch.py                                 # 가상 로봇이 가상 방을 걸어요
@@ -181,6 +201,8 @@ ros2 service call /hovis/set_walk herkulex_buddy_interfaces/srv/SetWalk \
   "{setting: {walk: forward, motion: 1, dx: 0.051, dy: 0.0, turn: 0.0, seconds: 1.27}}"   # dx·dy m, turn 도(°)
 ```
 
+![HOVIS Studio 의 걸음 보정: 5걸음을 걷고 잰 거리로 한 걸음 길이를 계산해요](docs/images/studio-walk-calibration.png)
+
 **서보 영점 보정** — 혼이 톱니 하나만큼 틀어진 관절을 고쳐요. 힘을 빼고 로봇을 기본 자세로 잡은 채,
 서보마다 있어야 할 위치(`targets`)를 보내면 Calibration Difference 레지스터에 틀어진 만큼을 저장해요 (EEP 에도 저장돼서 꺼도 남아요).
 값의 방향은 서보마다 써 보고 다시 읽어서 맞는 쪽으로 골라요. HOVIS Studio 의 **🎯 영점 보정** 탭이 3D 로봇의 기본 자세로 목표 위치를 채워 줘요.
@@ -190,6 +212,8 @@ ros2 service call /hovis/calibrate_servos herkulex_buddy_interfaces/srv/Calibrat
 ros2 service call /hovis/calibrate_servos herkulex_buddy_interfaces/srv/CalibrateServos "{ids: [3, 4], targets: [512, 512], apply: true}"
 ros2 service call /hovis/calibrate_servos herkulex_buddy_interfaces/srv/CalibrateServos "{ids: [3, 4], clear: true}"            # 0 으로 되돌리기
 ```
+
+![HOVIS Studio 의 영점 보정: 관제에 연결한 로봇의 서보 16개를 맞춰서 차이가 0 이 됐어요](docs/images/studio-servo-calibration.png)
 
 ---
 
@@ -260,6 +284,8 @@ HOVIS 관제 (`hovis_node`, `hovis.launch.py` 가 rosbridge 9090번과 함께 �
   `test/protocol_vectors.json` 은 C++ 드라이버를 pty 에 연결해 캡처한 패킷이고, 앱(JS)도 같은 파일로 테스트해요.
 - 가상 서보(`sim_bus.py`)는 패킷을 진짜로 해석해요 (체크섬, ACK 정책, EEP/RAM, S_JOG, 재부팅, 롤백).
 - 테스트: `cd herkulex_buddy && python3 -m pytest test` 또는 `colcon test --packages-select herkulex_buddy`
+- GitHub Actions 가 push 마다 ROS 2 Jazzy 컨테이너에서 빌드·테스트하고, 가상 HOVIS 로 `hovis.launch.py` 를 켜서 서비스를 불러 봐요 (`.github/scripts/hovis_smoke.py`).
+  `v*` 태그(예: `git tag -a v0.2.0 --cleanup=whitespace -F 바뀐점.md`)를 올리면 릴리즈를 만들어요. 태그는 `package.xml` 버전과 같아야 해요.
 
 | 모듈 | 역할 |
 |---|---|
