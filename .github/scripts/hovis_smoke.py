@@ -96,4 +96,11 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception:  # noqa: BLE001 - shown on the run page
+        import traceback
+        text = traceback.format_exc()
+        print(text)
+        print('::error title=hovis smoke crashed::' + text.replace('%', '%25').replace('\n', '%0A'), flush=True)
+        sys.exit(1)
