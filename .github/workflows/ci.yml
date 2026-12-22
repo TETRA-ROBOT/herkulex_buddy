@@ -1,0 +1,76 @@
+# Builds and tests both packages in ROS 2 Jazzy on every push, starts the HOVIS node with its virtual
+# robot and calls its services. A version tag (v0.2.0 ...) that matches package.xml also publishes a
+# GitHub Release; make it an annotated tag whose message says what changed:
+#   git tag -a v0.2.0 --cleanup=whitespace -F notes.md
+name: ci
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src/herkulex_buddy
+      - name: Install dependencies
+        shell: bash
+        run: |
+          apt-get update
+          rosdep update --rosdistro jazzy
+          # slam_toolbox and nav2_bringup are only started on request; leave the big ones out of CI
+          rosdep install --from-paths src --ignore-src -y --rosdistro jazzy --skip-keys "slam_toolbox nav2_bringup rosbridge_server"
+          apt-get install -y python3-pytest
+      - name: Build
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --event-handlers console_direct+
+      - name: Unit tests
+        shell: bash
+        run: |
+          source install/setup.bash
+          cd src/herkulex_buddy/herkulex_buddy
+          python3 -m pytest test -q
+      - name: Run the HOVIS node on its virtual robot
+        shell: bash
+        run: bash src/herkulex_buddy/.github/scripts/hovis_smoke.sh
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag matches package.xml
+        run: |
+          for f in herkulex_buddy/package.xml herkulex_buddy_interfaces/package.xml; do
+            version="v$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' "$f")"
+            if [ "$version" != "$GITHUB_REF_NAME" ]; then
+              echo "Tag $GITHUB_REF_NAME does not match $f $version" >&2
+              exit 1
+            fi
+          done
+      - name: Release notes from the tag message
+        run: |
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          if [ "$(git cat-file -t "$GITHUB_REF_NAME")" = tag ]; then
+            git for-each-ref "refs/tags/$GITHUB_REF_NAME" --format='%(contents)' | sed '/-----BEGIN PGP SIGNATURE-----/,$d' > notes.md
+            echo >> notes.md
+          else
+            : > notes.md
+          fi
+          cat .github/release-install.md >> notes.md
+          cat notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: herkulex_buddy ${{ github.ref_name }}
+          body_path: notes.md
+          generate_release_notes: true

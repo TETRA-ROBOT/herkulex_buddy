@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>herkulex_buddy</name>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
   <description>Beginner and kid friendly ROS 2 package for HerkuleX smart servos: virtual servos, plain-language commands, motions and friendly error messages.</description>
   <maintainer email="dkswndud1992@naver.com">johny</maintainer>
   <license>Apache-2.0</license>
